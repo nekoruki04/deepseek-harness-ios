@@ -423,7 +423,7 @@ struct SettingsScreen: View {
                             }
                         }
                         LabeledContent("Jailbreak", value: jailbreak.title)
-                        LabeledContent("Active", value: LocalizedStringKey(model.activeMode.titleKey))
+                        LabeledContent("Active") { Text(LocalizedStringKey(model.activeMode.titleKey)) }
                         if let reason = model.nativeFallbackReason {
                             Text(L10n.format("Native mode was unavailable (%@). The Linux VM is used instead.", reason))
                                 .font(.footnote)
