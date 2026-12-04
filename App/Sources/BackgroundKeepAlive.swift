@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreLocation
 import Foundation
+import SwiftUI
 import SwiptermKit
 import UIKit
 
