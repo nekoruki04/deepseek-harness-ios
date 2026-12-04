@@ -107,7 +107,7 @@ Local (macOS): `brew install xcodegen && xcodegen generate && open DSH.xcodeproj
 
 ## Limits / Giới hạn
 
-- iOS without JIT: the VM runs in SwiptermKit's interpreter, so it's slow (first `dsh web` start can take minutes).
+- iOS without JIT (sideload): the VM runs in SwiptermKit's interpreter, so Node (`dsh web`) is much slower than AGY's native binary, and slower than TrollStore/jailbreak. The first start compiles Node into a disk cache (`NODE_COMPILE_CACHE`); later starts reuse it. Re-download the Linux image after a new `rootfs-latest` to get a pre-warmed cache.
 - The app can keep the VM running in the background (Settings → Chạy nền / Run in background); iOS may still suspend it under memory pressure.
 - RAM: VM + Node needs a lot of memory. A free Apple ID may strip `increased-memory-limit`.
 - The official web UI is still a desktop layout; this port makes it fill the screen and disables page zoom/bounce, but some panels remain cramped on a small iPhone.

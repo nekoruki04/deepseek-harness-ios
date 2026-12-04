@@ -63,16 +63,39 @@ enum WorkspaceFiles {
 
         // 1. Make git trust the share (files appear owned by the iOS user, not guest root),
         //    and move an existing in-image workspace out of the way of the mount.
-        let prepare = """
-        if command -v git >/dev/null 2>&1; then
-          git config --system --get-all safe.directory 2>/dev/null | grep -qx '\\*' || git config --system --add safe.directory '*' || true
-        fi
-        mkdir -p \(guestPath)
-        if [ "\(migrated ? "1" : "0")" = "0" ] && [ ! -e \(legacyGuestPath) ] && [ -n "$(ls -A \(guestPath) 2>/dev/null)" ]; then
-          mv \(guestPath) \(legacyGuestPath) && mkdir -p \(guestPath)
-        fi
-        """
-        _ = await runGuest(runtime, prepare)
+        //    After the first success we skip the guest shell — it is noticeable without JIT.
+        let gitStamp = "/var/lib/dsh-ios/git-safe"
+        var needsGuestPrepare = !migrated
+        if !needsGuestPrepare {
+            do {
+                _ = try await runtime.fileSystem.stat(gitStamp)
+            } catch {
+                needsGuestPrepare = true
+            }
+        }
+        if needsGuestPrepare {
+            let prepare = """
+            mkdir -p /var/lib/dsh-ios \(guestPath)
+            if command -v git >/dev/null 2>&1; then
+              git config --system --get-all safe.directory 2>/dev/null | grep -qx '\\*' || git config --system --add safe.directory '*' || true
+            fi
+            touch \(gitStamp)
+            if [ "\(migrated ? "1" : "0")" = "0" ] && [ ! -e \(legacyGuestPath) ] && [ -n "$(ls -A \(guestPath) 2>/dev/null)" ]; then
+              mv \(guestPath) \(legacyGuestPath) && mkdir -p \(guestPath)
+            fi
+            """
+            _ = await runGuest(runtime, prepare)
+        } else {
+            do {
+                try await runtime.fileSystem.createDirectory(
+                    guestPath,
+                    permissions: 0o755,
+                    withIntermediateDirectories: true
+                )
+            } catch {
+                // Already exists is fine.
+            }
+        }
 
         // 2. Mount the host folder.
         do {

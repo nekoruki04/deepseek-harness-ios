@@ -1,9 +1,44 @@
 #!/bin/bash
 # Started by the iOS app inside the Linux VM. Prints "dsh web: http://127.0.0.1:<port>/?token=…",
 # which the app parses and opens in its WebView (the port is mirrored to the device's loopback).
+#
+# Cold start is dominated by Node loading `dsh web`. Sideload builds have no SwiptermKit JIT, so
+# the guest CPU (and therefore V8) runs interpreted. We do not pass --jitless: V8's own JIT still
+# helps. NODE_COMPILE_CACHE (Node 22+) lives on the ext4 root disk — not the virtio-fs workspace —
+# so later launches skip re-parsing the tree. The image build pre-warms this cache when it can.
+set -u
 export HOME=${HOME:-/root}
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LANG=${LANG:-C.UTF-8}
-mkdir -p "$HOME/workspace"
+export NODE_ENV=${NODE_ENV:-production}
+export NO_COLOR=1
+
+CACHE=${NODE_COMPILE_CACHE:-/var/cache/dsh-compile}
+mkdir -p "$CACHE" "$HOME/workspace"
+export NODE_COMPILE_CACHE="$CACHE"
+
+log() { printf '[dsh-ios] %s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+
+log "phase: prepare"
+if [ -n "$(ls -A "$CACHE" 2>/dev/null)" ]; then
+  size=$(du -sh "$CACHE" 2>/dev/null | awk '{print $1}')
+  log "compile cache ready at $CACHE (${size:-?})"
+else
+  log "compile cache empty at $CACHE (this start fills it; later starts are faster)"
+fi
+
+NODE=$(command -v node) || { log "error: node not found in PATH"; exit 127; }
+DSH=$(command -v dsh) || { log "error: dsh not found in PATH"; exit 127; }
+# Prefer the real JS entry so we never go through npm/npx.
+ENTRY=$DSH
+if [ -L "$DSH" ]; then
+  target=$(readlink -f "$DSH" 2>/dev/null || true)
+  [ -n "$target" ] && ENTRY=$target
+fi
+
 cd "$HOME/workspace"
-exec dsh web --no-open --host 127.0.0.1 --port "${DSH_IOS_PORT:-3080}"
+log "phase: node"
+log "exec $NODE $ENTRY web (JIT host=${DSH_IOS_JIT:-unknown})"
+# Do not add --jitless: even without a host JIT, V8 machine code is faster than Ignition
+# running on the interpreter. NODE_COMPILE_CACHE is already in the environment.
+exec "$NODE" "$ENTRY" web --no-open --host 127.0.0.1 --port "${DSH_IOS_PORT:-3080}"

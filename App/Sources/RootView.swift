@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiptermKit
 import UIKit
 
 struct RootView: View {
@@ -249,8 +250,6 @@ struct SetupView: View {
     @ViewBuilder
     private var status: some View {
         switch model.phase {
-        case .idle:
-            ProgressView("Preparing…")
         case let .downloading(received, total):
             VStack(spacing: 8) {
                 if let total, total > 0 {
@@ -269,14 +268,8 @@ struct SetupView: View {
                 ProgressView(value: fraction)
                 Text(L10n.format("Installing Linux image %d%%", Int(fraction * 100)))
             }
-        case .booting:
-            ProgressView("Starting Linux…")
-        case .preparingFiles:
-            ProgressView("Preparing files…")
-        case .preparingNative:
-            ProgressView("Preparing native runtime…")
-        case .startingServer:
-            ProgressView("Starting DeepSeek Harness…")
+        case .booting, .preparingFiles, .preparingNative, .startingServer, .idle:
+            timedProgress(title: currentPhaseTitle)
         case .ready:
             ProgressView()
         case let .failed(message):
@@ -290,6 +283,58 @@ struct SetupView: View {
                     .buttonStyle(.borderedProminent)
             }
         }
+    }
+
+    private var currentPhaseTitle: String {
+        if !model.startup.currentName.isEmpty { return model.startup.currentName }
+        switch model.phase {
+        case .idle: return L10n.text("Preparing…")
+        case .booting: return L10n.text("Booting Linux…")
+        case .preparingFiles: return L10n.text("Mounting workspace…")
+        case .preparingNative: return L10n.text("Preparing native runtime…")
+        case .startingServer: return L10n.text("Starting DeepSeek Harness…")
+        default: return L10n.text("Preparing…")
+        }
+    }
+
+    @ViewBuilder
+    private func timedProgress(title: String) -> some View {
+        TimelineView(.periodic(from: model.startup.began ?? Date(), by: 0.25)) { context in
+            VStack(spacing: 10) {
+                ProgressView()
+                Text(title)
+                    .multilineTextAlignment(.center)
+                if let began = model.startup.began {
+                    Text(StartupClock.format(context.date.timeIntervalSince(began)))
+                        .font(.title3.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                if !model.startup.marks.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(model.startup.marks) { mark in
+                            Text("\(mark.name)  \(StartupClock.format(mark.seconds))")
+                        }
+                    }
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: 280, alignment: .leading)
+                }
+                if model.phase == .startingServer || model.phase == .booting {
+                    Text(startupHint)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 4)
+                }
+            }
+        }
+    }
+
+    private var startupHint: String {
+        if LinuxRuntime.isJITPrepared {
+            return L10n.text("The first start after install compiles Node; later starts reuse a cache.")
+        }
+        return L10n.text("This sideload build has no VM JIT, so Node is slower than on TrollStore or a jailbreak. The first start compiles Node; later starts reuse a cache.")
     }
 
     private func format(_ bytes: Int64) -> String {
@@ -491,6 +536,29 @@ struct SettingsScreen: View {
                     LabeledContent("JIT", value: JITSupport.statusDescription)
                     LabeledContent("Image installed", value: model.isImageInstalled ? L10n.text("Yes") : L10n.text("No"))
                     LabeledContent("Web port", value: String(Config.webPort))
+                }
+                Section("Startup") {
+                    if model.startup.marks.isEmpty && !model.startup.isRunning {
+                        Text("No startup timings yet. They appear after the app finishes launching.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        if !model.startup.currentName.isEmpty, model.startup.isRunning {
+                            LabeledContent(model.startup.currentName, value: L10n.text("in progress"))
+                        }
+                        ForEach(model.startup.marks) { mark in
+                            LabeledContent(mark.name, value: StartupClock.format(mark.seconds))
+                        }
+                        if !model.startup.marks.isEmpty {
+                            LabeledContent("Total", value: StartupClock.format(model.startup.total))
+                        }
+                    }
+                    Button("Copy startup timings") {
+                        UIPasteboard.general.string = model.startup.summary + "\n\n" + model.log
+                    }
+                    Text("Sideload builds have no VM JIT, so Node is much slower than TrollStore or a jailbreak, and slower than AGY (which starts a native binary, not Node). A compile cache on the Linux disk makes the second launch faster.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 Section("About") {
                     Text("Unofficial iOS port of DeepSeek Harness (MIT, © DeepSeek). Linux engine: SwiptermKit (GPLv3, © nekohasekai). This app is free software under GPLv3.")

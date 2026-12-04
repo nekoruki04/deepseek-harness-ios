@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var nativeFallbackReason: String?
     private var nativeProcess: PosixProcess?
 
+    let startup = StartupClock()
+
     @Published private(set) var runtime: LinuxRuntime?
     private var serverProcess: LinuxProcess?
     private var serverTerminal: LinuxTerminal?
@@ -56,6 +58,7 @@ final class AppModel: ObservableObject {
         guard !running else { return }
         running = true
         defer { running = false }
+        startup.begin()
         do {
             if RuntimeSettings.shared.effectiveMode == .native {
                 do {
@@ -75,8 +78,10 @@ final class AppModel: ObservableObject {
             try await bootIfNeeded()
             try await startServer()
         } catch is CancellationError {
+            startup.complete()
             phase = .failed(L10n.text("Cancelled"))
         } catch {
+            startup.complete()
             appendLog("\n[dsh-ios] ERROR: \(error.localizedDescription)\n")
             phase = .failed(error.localizedDescription)
         }
@@ -97,6 +102,7 @@ final class AppModel: ObservableObject {
         if LinuxRootImage.isInstalled(at: root) {
             return
         }
+        startup.enter(L10n.text("Downloading Linux image…"))
         let fm = FileManager.default
         try? fm.removeItem(at: root)
         try fm.createDirectory(at: Paths.downloads, withIntermediateDirectories: true)
@@ -118,6 +124,7 @@ final class AppModel: ObservableObject {
             }
             try fm.moveItem(at: partial, to: archive)
         }
+        startup.enter(L10n.text("Installing Linux image…"))
         phase = .extracting(0)
         appendLog("[dsh-ios] Building root disk…\n")
         do {
@@ -152,6 +159,7 @@ final class AppModel: ObservableObject {
         if runtime != nil {
             return
         }
+        startup.enter(L10n.text("Booting Linux…"))
         phase = .booting
         appendLog("[dsh-ios] Booting Linux (JIT: \(LinuxRuntime.isJITPrepared ? "on" : "off"))…\n")
         let configuration = LinuxRuntime.Configuration(
@@ -180,8 +188,10 @@ final class AppModel: ObservableObject {
         }
         runtime = booted
         BackgroundKeepAlive.shared.attach(runtime: booted)
+        startup.enter(L10n.text("Waiting for Linux…"))
         try await booted.waitReady(timeout: 15 * 60)
         appendLog("[dsh-ios] Linux is ready.\n")
+        startup.enter(L10n.text("Mounting workspace…"))
         let status = await WorkspaceFiles.attach(
             to: booted,
             log: { [weak self] text in Task { @MainActor in self?.appendLog(text) } },
@@ -226,6 +236,7 @@ final class AppModel: ObservableObject {
         guard let runtime else {
             throw AppError.notRunning
         }
+        startup.enter(L10n.text("Starting DeepSeek Harness…"))
         phase = .startingServer
         serverGeneration += 1
         let generation = serverGeneration
@@ -242,8 +253,11 @@ final class AppModel: ObservableObject {
                     "LANG": "C.UTF-8",
                     "TERM": "dumb",
                     "NO_COLOR": "1",
+                    "NODE_ENV": "production",
+                    "NODE_COMPILE_CACHE": Config.compileCachePath,
                     "TZ": TimeZone.current.identifier,
                     "DSH_IOS_PORT": String(Config.webPort),
+                    "DSH_IOS_JIT": LinuxRuntime.isJITPrepared ? "on" : "off",
                 ],
                 workingDirectory: "/root",
                 standardInput: .terminal(terminal),
@@ -282,6 +296,8 @@ final class AppModel: ObservableObject {
     private func serverReady(_ url: URL, generation: Int) {
         guard generation == serverGeneration else { return }
         appendLog("[dsh-ios] dsh web is listening: \(url.host ?? ""):\(url.port ?? 0)\n")
+        startup.complete()
+        appendLog("[dsh-ios] startup timings:\n\(startup.summary)\n")
         phase = .ready(url)
     }
 
@@ -305,6 +321,7 @@ final class AppModel: ObservableObject {
     }
 
     private func startNative() async throws {
+        startup.enter(L10n.text("Preparing native runtime…"))
         phase = .preparingNative
         nativeFallbackReason = nil
         appendLog("[dsh-ios] Native mode: \(JailbreakEnvironment.current.detail)\n")
@@ -320,6 +337,7 @@ final class AppModel: ObservableObject {
         try await NativeRuntime.installIfNeeded(node: node, version: Config.dshVersion, log: sink)
         serverGeneration += 1
         let generation = serverGeneration
+        startup.enter(L10n.text("Starting DeepSeek Harness…"))
         appendLog("[dsh-ios] Native: starting dsh web…\n")
         phase = .startingServer
         let process = try NativeRuntime.startServer(node: node, port: Config.webPort)
@@ -368,6 +386,7 @@ final class AppModel: ObservableObject {
             restartRuntime()
             return
         }
+        startup.begin()
         serverGeneration += 1
         if let process = serverProcess {
             try? process.send(.kill)
@@ -416,6 +435,22 @@ final class AppModel: ObservableObject {
         log += text
         if log.count > Self.maxLogLength {
             log = String(log.suffix(Self.maxLogLength / 2))
+        }
+        if text.contains("phase:") {
+            noteGuestPhases(in: text)
+        }
+    }
+
+    private func noteGuestPhases(in text: String) {
+        for raw in text.split(whereSeparator: \.isNewline) {
+            let line = String(raw)
+            guard let range = line.range(of: "phase: ") else { continue }
+            let token = String(line[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+            if token.hasPrefix("prepare") {
+                startup.enter(L10n.text("Preparing Node…"))
+            } else if token.hasPrefix("node") {
+                startup.enter(L10n.text("Starting Node (dsh web)…"))
+            }
         }
     }
 }

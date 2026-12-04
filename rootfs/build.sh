@@ -66,15 +66,18 @@ npm install -g --no-audit --no-fund --foreground-scripts "@deepseek-ai/dsh@${DSH
 find /usr/local/lib/node_modules -path '*node-pty/prebuilds/linux-arm64/*' -name spawn-helper -exec chmod 0755 {} +
 find /usr/local/lib/node_modules -path '*node-pty/build/Release/spawn-helper' -exec chmod 0755 {} + 2>/dev/null || true
 command -v dsh
-mkdir -p /root/workspace
+mkdir -p /root/workspace /var/cache/dsh-compile /var/lib/dsh-ios
+# Files shared via virtio-fs appear as uid 501; otherwise git refuses the workspace.
+git config --system --add safe.directory '*' || true
 echo dsh > /etc/hostname
 apt-get clean
 rm -rf /var/lib/apt/lists/* /root/.npm /tmp/* /var/tmp/*
 CHROOT
 
-echo "==> smoke test: dsh web inside the rootfs"
+echo "==> smoke test: dsh web inside the rootfs (also pre-warms NODE_COMPILE_CACHE)"
 chroot "$ROOT" /usr/bin/env -i HOME=/tmp/smoke PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-  LANG=C.UTF-8 DSH_IOS_PORT=3080 timeout 180 /usr/local/bin/dsh-ios-start > "$WORK/smoke.log" 2>&1 &
+  LANG=C.UTF-8 NODE_ENV=production NODE_COMPILE_CACHE=/var/cache/dsh-compile \
+  DSH_IOS_PORT=3080 timeout 180 /usr/local/bin/dsh-ios-start > "$WORK/smoke.log" 2>&1 &
 SMOKE=$!
 URL=
 for _ in $(seq 1 150); do
@@ -92,6 +95,13 @@ pkill -f "$ROOT" 2>/dev/null || true
 pkill -f 'dsh web' 2>/dev/null || true
 sleep 2
 rm -rf "$ROOT/tmp/smoke"
+# Keep the compile cache produced by the smoke test; it lives on the ext4 image.
+if [ -d "$ROOT/var/cache/dsh-compile" ]; then
+  echo "==> compile cache:"
+  chroot "$ROOT" du -sh /var/cache/dsh-compile || true
+else
+  echo "==> warning: compile cache was not created" >&2
+fi
 
 NODE_VERSION=$(chroot "$ROOT" /usr/local/bin/node --version)
 cat > "$ROOT/etc/dsh-ios-release" <<REL

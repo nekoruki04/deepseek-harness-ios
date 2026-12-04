@@ -1063,6 +1063,171 @@
         }
       },
       "comment": ""
+    },
+    "Booting Linux…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang khởi động Linux…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Waiting for Linux…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ Linux sẵn sàng…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Mounting workspace…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang gắn thư mục làm việc…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Preparing Node…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị Node…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Starting Node (dsh web)…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy Node (dsh web)…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Installing Linux image…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang cài ảnh Linux…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Downloading Linux image…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải ảnh Linux…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Startup": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khởi động"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Total": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tổng"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "in progress": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đang chạy"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Copy startup timings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép thời gian khởi động"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "No startup timings yet. They appear after the app finishes launching.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có số liệu khởi động. Chúng hiện ra sau khi ứng dụng chạy xong."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The first start after install compiles Node; later starts reuse a cache.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần khởi động đầu sau khi cài sẽ biên dịch Node; các lần sau dùng lại bộ nhớ đệm."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "This sideload build has no VM JIT, so Node is slower than on TrollStore or a jailbreak. The first start compiles Node; later starts reuse a cache.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sideload không có JIT cho máy ảo, nên Node chậm hơn trên TrollStore hoặc jailbreak. Lần đầu biên dịch Node; các lần sau dùng lại bộ nhớ đệm."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Sideload builds have no VM JIT, so Node is much slower than TrollStore or a jailbreak, and slower than AGY (which starts a native binary, not Node). A compile cache on the Linux disk makes the second launch faster.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sideload không có JIT cho máy ảo, nên Node chậm hơn nhiều so với TrollStore hoặc jailbreak, và chậm hơn AGY (AGY chạy file nhị phân, không phải Node). Bộ nhớ đệm biên dịch trên đĩa Linux làm lần mở sau nhanh hơn."
+          }
+        }
+      },
+      "comment": ""
     }
   },
   "version": "1.0"

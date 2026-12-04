@@ -25,6 +25,8 @@ enum Config {
     static let hostname = "dsh"
     static let serverCommand = "/usr/local/bin/dsh-ios-start"
     static let guestPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    /// On the ext4 root disk (not the virtio-fs workspace). Node 22+ bytecode cache.
+    static let compileCachePath = "/var/cache/dsh-compile"
 }
 
 enum Paths {
