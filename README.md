@@ -5,7 +5,55 @@ Everything runs **on the device**, with no remote desktop. A real ARM64 Linux VM
 ([SwiptermKit](https://github.com/swipt-automation/SwiptermKit)) runs `dsh web`, and the app shows the
 **same web UI the desktop app (Electron) renders**, plus a native root terminal.
 
-> ⚠️ Early milestone (M1). Nightly builds come from CI. Please re-test on a real device after each nightly — VM boot, Sign in, rotation, and iPad have not been fully verified.
+> ✅ Tested and working on a real iPhone (non-jailbreak sideload). Nightly builds come from CI. iPad, rotation, and the jailbreak-only Native mode still need more on-device testing.
+
+
+## Screenshots / Ảnh chụp màn hình
+
+Tested on a real iPhone (non-jailbreak sideload). / Đã chạy thử trên iPhone thật (cài sideload, không jailbreak).
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/01-home.png" width="200" alt="Home screen: Into the Unknown with the composer"><br>
+      Màn hình chính «Into the Unknown» và ô soạn tin<br>
+      <em>Home: “Into the Unknown” with the composer</em>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/02-sidebar.png" width="200" alt="Sidebar with New Session, Plugins, Workspaces"><br>
+      Thanh bên: New Session, Plugins, Workspaces<br>
+      <em>Sidebar: New Session, Plugins, Workspaces</em>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/03-start.png" width="200" alt="Start panel: Workspace files, Code review, New terminal"><br>
+      Bảng Start: Workspace files, Code review, New terminal<br>
+      <em>Start panel: Workspace files, Code review, New terminal</em>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/04-terminal.png" width="200" alt="bash terminal as root@dsh"><br>
+      Terminal bash, root@dsh<br>
+      <em>bash terminal as root@dsh</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/05-machine-specs.png" width="200" alt="Chat summarizing Linux VM machine specs"><br>
+      Chat tóm tắt cấu hình máy (Linux 6.12.120-swipterm, aarch64, Node v24.23.0, đĩa 63 GB)<br>
+      <em>Chat summarizing machine specs (Linux 6.12.120-swipterm, aarch64, Node v24.23.0, 63 GB disk)</em>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/06-python-debug.png" width="200" alt="Python debug-and-fix session, finding the bugs"><br>
+      Phiên gỡ lỗi Python — tìm và sửa lỗi<br>
+      <em>Python debug-and-fix session — finding the bugs</em>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/screenshots/07-python-fixed.png" width="200" alt="Python debug-and-fix session, fixed and running"><br>
+      Phiên gỡ lỗi Python — đã sửa và chạy thành công<br>
+      <em>Python debug-and-fix session — fixed and running</em>
+    </td>
+    <td width="25%"></td>
+  </tr>
+</table>
 
 ## How it works / Cách hoạt động
 
@@ -60,7 +108,7 @@ Local (macOS): `brew install xcodegen && xcodegen generate && open DSH.xcodeproj
 ## Limits / Giới hạn
 
 - iOS without JIT: the VM runs in SwiptermKit's interpreter, so it's slow (first `dsh web` start can take minutes).
-- iOS freezes the VM when the app goes to the background.
+- The app can keep the VM running in the background (Settings → Chạy nền / Run in background); iOS may still suspend it under memory pressure.
 - RAM: VM + Node needs a lot of memory. A free Apple ID may strip `increased-memory-limit`.
 - The official web UI is still a desktop layout; this port makes it fill the screen and disables page zoom/bounce, but some panels remain cramped on a small iPhone.
 
