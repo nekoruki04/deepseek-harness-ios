@@ -733,6 +733,105 @@
         }
       },
       "comment": ""
+    },
+    "Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Open in Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Tệp"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Import files…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập tệp…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Preparing files…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị tệp…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The Linux workspace (/root/workspace) is shared with the Files app: On My iPhone › DeepSeek Harness › workspace. You can view, copy, and edit files there. Files stay when you reinstall the Linux image.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục làm việc Linux (/root/workspace) được chia sẻ với ứng dụng Tệp: Trên iPhone › DeepSeek Harness › workspace. Bạn có thể xem, sao chép và chỉnh sửa tệp ở đó. Tệp vẫn còn khi bạn cài lại ảnh Linux."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The workspace folder is being prepared.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị thư mục làm việc."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The workspace could not be shared with Files (%@). It stays inside the Linux image.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể chia sẻ thư mục làm việc với Tệp (%@). Thư mục vẫn nằm trong ảnh Linux."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Imported %d item(s) into the workspace.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nhập %d mục vào thư mục làm việc."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Imported %d item(s); %d failed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nhập %d mục; %d mục lỗi."
+          }
+        }
+      },
+      "comment": ""
     }
   },
   "version": "1.0"

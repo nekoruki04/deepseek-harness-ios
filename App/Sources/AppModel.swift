@@ -12,6 +12,7 @@ final class AppModel: ObservableObject {
         case downloading(received: Int64, total: Int64?)
         case extracting(Double)
         case booting
+        case preparingFiles
         case startingServer
         case ready(URL)
         case failed(String)
@@ -22,6 +23,7 @@ final class AppModel: ObservableObject {
     @Published var showTerminal = false
     @Published var showLog = false
     @Published var showSettings = false
+    @Published private(set) var workspaceStatus: WorkspaceFiles.Status = .pending
 
     @Published private(set) var runtime: LinuxRuntime?
     private var serverProcess: LinuxProcess?
@@ -160,6 +162,17 @@ final class AppModel: ObservableObject {
         BackgroundKeepAlive.shared.attach(runtime: booted)
         try await booted.waitReady(timeout: 15 * 60)
         appendLog("[dsh-ios] Linux is ready.\n")
+        let status = await WorkspaceFiles.attach(
+            to: booted,
+            log: { [weak self] text in Task { @MainActor in self?.appendLog(text) } },
+            progress: { [weak self] status in
+                Task { @MainActor in
+                    self?.workspaceStatus = status
+                    if status == .migrating { self?.phase = .preparingFiles }
+                }
+            }
+        )
+        workspaceStatus = status
     }
 
     private func runtimeHalted(_ reason: LinuxRuntime.HaltReason) {
