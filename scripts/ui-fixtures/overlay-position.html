@@ -6,44 +6,117 @@
 <title>overlay position fixture</title>
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font: 16px/1.4 -apple-system, system-ui, sans-serif;
-    background: #151517;
-    color: #f5f5f5;
+  html, body { margin: 0; background: #151517; color: #f5f5f5; font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+  #root { display: flex; flex-direction: column; min-height: 100dvh; }
+
+  /* Simulated iPhone 15 Pro portrait safe areas (Dynamic Island + home indicator).
+     Desktop Chrome defines env(safe-area-inset-*) as 0, so tests set
+     --dsh-ios-safe-top/bottom to these values after injecting chrome CSS. */
+  :root {
+    --sim-safe-top: 59px;
+    --sim-safe-bottom: 34px;
   }
-  #root {
+
+  .status-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--sim-safe-top);
+    z-index: 2000;
+    pointer-events: none;
+    background: linear-gradient(#000c, #0000);
+    color: #fff;
     display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px 0;
+    font: 600 15px/1 -apple-system, system-ui, sans-serif;
   }
-  header.bar {
+  .island {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 36px;
+    border-radius: 20px;
+    background: #000;
+  }
+  .home-indicator {
+    position: fixed;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 5px;
+    border-radius: 3px;
+    background: #fff;
+    z-index: 2000;
+    pointer-events: none;
+  }
+
+  .composer {
+    margin-top: auto;
+    margin-bottom: calc(12px + var(--sim-safe-bottom));
+    margin-left: 12px;
+    margin-right: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #333;
+    border-radius: 16px;
     background: #1e1e20;
-    border-bottom: 1px solid #333;
   }
-  main { flex: 1; padding: 24px 16px; }
   button.trigger {
     anchor-name: var(--name);
-    padding: 8px 14px;
+    padding: 8px 12px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #2c2c30;
     color: inherit;
-    font: inherit;
+    font: 13px/1.2 -apple-system, system-ui, sans-serif;
   }
-  #left-btn { --name: --left-trigger; }
-  #right-btn { --name: --right-trigger; }
+  #model-btn { anchor-name: --dsh-model-anchor; }
+  #perm-btn { anchor-name: --perm-trigger; }
 
-  /* Mirrors dsh packages web Menu.module.css .portal */
-  .portal {
+  /* ModelSelect.module.css .menu (anchors above the trigger, top uses overlay var only). */
+  [data-model-menu] {
+    box-sizing: border-box;
     position: fixed;
-    position-anchor: var(--name);
+    position-anchor: --dsh-model-anchor;
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    left: 12px;
+    right: anchor(right);
+    bottom: calc(anchor(top) + 8px);
+    align-self: safe end;
+    justify-self: safe end;
+    margin: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    height: fit-content;
+    min-width: min(240px, calc(100vw - 24px));
+    max-width: min(420px, calc(100vw - 24px));
+    max-height: min(360px, calc(100dvh - 96px));
+    overflow: hidden;
+    padding: 4px 0;
+    border-radius: 12px;
+    background: #2a2a2e;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    color: #fff;
+  }
+  [data-model-menu] .row { padding: 10px 14px; font-size: 14px; }
+  [data-model-menu] .row.muted { color: #aaa; font-size: 12px; }
+
+  /* Menu.module.css .portal, align=end (permissions). */
+  [data-anchor-side] {
+    --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    position: fixed;
+    position-anchor: --perm-trigger;
     position-area: none;
-    top: max(12px, calc(anchor(bottom) + 4px));
+    top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));
     bottom: 12px;
     left: max(12px, anchor(left));
     right: 12px;
@@ -54,78 +127,66 @@
     height: fit-content;
     z-index: 1100;
     padding: 8px 0;
-    min-width: 160px;
+    min-width: 200px;
     background: #2a2a2e;
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0,0,0,.45);
     color: #fff;
   }
-  .portal.end {
-    --name: --right-trigger;
+  [data-anchor-side][data-anchor-align='end']:not([data-anchor-side='right']) {
     left: 12px;
     right: max(12px, anchor(right));
     justify-self: end;
   }
-  .portal.start { --name: --left-trigger; }
-  .portal div { padding: 10px 14px; }
+  [data-anchor-side] .row { padding: 10px 14px; font-size: 14px; }
 
-  .modal-root {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+  /* Broken-anchor mode: drop position-anchor so anchor() is invalid, matching
+     the WebKit failure Tom hit (menus stuck at the top corners). */
+  html.broken [data-model-menu],
+  html.broken [data-anchor-side] {
+    position-anchor: --missing-anchor;
   }
-  .modal-mask {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,.45);
+  /* Chrome keeps `bottom: 12px` when anchor() fails and parks the card
+     at the bottom. WebKit drops the invalid `top` so the end-aligned
+     card sits at the top-right (Tom's screenshot). Reproduce that
+     used-value; top still honors --dsh-frame-overlay-top when set. */
+  html.broken [data-anchor-side][data-anchor-align='end'] {
+    bottom: auto;
+    left: auto;
+    right: 12px;
+    top: max(0px, var(--dsh-frame-overlay-top, 0px));
+    justify-self: end;
   }
-  .modal-dialog {
-    position: relative;
-    z-index: 1;
-    width: min(320px, 100%);
-    padding: 20px;
-    border-radius: 12px;
-    background: #2a2a2e;
-    box-shadow: 0 8px 32px rgba(0,0,0,.5);
-  }
-  #report { display: none; }
 </style>
 </head>
 <body>
+<div class="status-bar" aria-hidden="true"><span>9:41</span><div class="island"></div><span>■■</span></div>
 <div id="root">
-  <header class="bar">
-    <button id="left-btn" class="trigger">Workspace</button>
-    <button id="right-btn" class="trigger">Account</button>
-  </header>
-  <main>Chat surface (fixture)</main>
-</div>
-<div id="left-menu" class="portal start" role="menu">
-  <div>New session</div>
-  <div>Settings</div>
-</div>
-<div id="right-menu" class="portal end" role="menu">
-  <div>Sign in</div>
-  <div>Preferences</div>
-</div>
-<div id="modal" class="modal-root" role="dialog">
-  <div class="modal-mask"></div>
-  <div class="modal-dialog">
-    <h2 style="margin:0 0 8px;font-size:16px">Delete workspace</h2>
-    <p style="margin:0">This is a centered dialog.</p>
+  <main style="flex:1;padding:24px 16px;">Chat surface (fixture)</main>
+  <div class="composer">
+    <button id="model-btn" class="trigger">Model V3.2 /min</button>
+    <button id="perm-btn" class="trigger">Workspace Write</button>
   </div>
 </div>
-<pre id="report"></pre>
+<div id="model-menu" data-model-menu role="menu">
+  <div class="row">Model V3.2 <span class="muted">/min</span></div>
+  <div class="row">Enable agent teamwork</div>
+</div>
+<div id="perm-menu" data-anchor-side="bottom" data-anchor-align="end" role="menu">
+  <div class="row">Read Only</div>
+  <div class="row">Workspace Write</div>
+  <div class="row">Full access</div>
+  <div class="row">Auto review EXP</div>
+</div>
+<div class="home-indicator" aria-hidden="true"></div>
+<pre id="report" hidden></pre>
 <script>
   const params = new URLSearchParams(location.search);
   const mode = params.get('mode') || 'after';
-  const fakeOffset = Number(params.get('offset') || '0') || 0;
-  const fakeHeight = Number(params.get('height') || '0') || 0;
+  const broken = params.get('anchors') !== 'ok';
+  if (broken) document.documentElement.classList.add('broken');
 
-  function applyBefore(height, offsetTop) {
+  function applyBefore() {
     const style = document.createElement('style');
     style.id = 'dsh-ios-chrome';
     style.textContent = `
@@ -135,14 +196,9 @@
         height: var(--dsh-ios-vh, 100dvh) !important;
         max-height: var(--dsh-ios-vh, 100dvh) !important;
         overflow: hidden !important;
-        overscroll-behavior: none !important;
-        -webkit-user-select: none;
-        user-select: none;
-        touch-action: manipulation;
       }
       #root {
         height: 100% !important;
-        max-height: 100% !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         padding-top: env(safe-area-inset-top, 0px);
@@ -152,6 +208,9 @@
       }
     `;
     document.head.appendChild(style);
+    const vv = window.visualViewport;
+    const height = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
     const root = document.documentElement;
     root.style.setProperty('--dsh-ios-vh', height + 'px');
     root.style.position = 'fixed';
@@ -159,66 +218,70 @@
     root.style.right = '0';
     root.style.top = offsetTop + 'px';
     root.style.height = height + 'px';
-    root.style.width = '100%';
     if (document.body) {
       document.body.style.height = height + 'px';
       document.body.style.maxHeight = height + 'px';
     }
   }
 
-  function applyAfter(height, offsetTop, innerHeight) {
+  function applyAfter() {
     const style = document.createElement('style');
     style.id = 'dsh-ios-chrome';
     style.textContent = `
       html, body {
         margin: 0 !important;
         width: 100% !important;
-        min-width: 100% !important;
         height: 100% !important;
         min-height: 100dvh !important;
         overflow: hidden !important;
-        overscroll-behavior: none !important;
         position: static !important;
         transform: none !important;
         filter: none !important;
         contain: none !important;
       }
+      html {
+        --dsh-ios-safe-top: env(safe-area-inset-top, 0px);
+        --dsh-ios-safe-right: env(safe-area-inset-right, 0px);
+        --dsh-ios-safe-bottom: env(safe-area-inset-bottom, 0px);
+        --dsh-ios-safe-left: env(safe-area-inset-left, 0px);
+        --dsh-frame-overlay-top: max(12px, var(--dsh-ios-safe-top));
+        --dsh-frame-overlay-bottom: max(12px, var(--dsh-ios-safe-bottom));
+      }
       #root {
         height: 100% !important;
-        max-height: 100% !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-right: env(safe-area-inset-right, 0px);
-        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dsh-ios-keyboard-inset, 0px));
-        padding-left: env(safe-area-inset-left, 0px);
+        padding-top: max(env(safe-area-inset-top, 0px), var(--dsh-ios-safe-top, 0px));
+        padding-right: max(env(safe-area-inset-right, 0px), var(--dsh-ios-safe-right, 0px));
+        padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--dsh-ios-safe-bottom, 0px)) + var(--dsh-ios-keyboard-inset, 0px));
+        padding-left: max(env(safe-area-inset-left, 0px), var(--dsh-ios-safe-left, 0px));
+      }
+      @layer dsh-ios-fallback {
+        [data-anchor-side],
+        [data-menu-popup],
+        [data-model-menu] {
+          top: max(12px, var(--dsh-frame-overlay-top));
+          max-height: calc(100dvh - max(12px, var(--dsh-frame-overlay-top)) - max(12px, var(--dsh-frame-overlay-bottom, 12px)));
+        }
       }
     `;
     document.head.appendChild(style);
-    const keyboard = Math.max(0, innerHeight - height - offsetTop);
     const root = document.documentElement;
-    root.style.setProperty('--dsh-ios-vh', height + 'px');
-    root.style.setProperty('--dsh-ios-keyboard-inset', keyboard + 'px');
+    /* Desktop Chrome reports env(safe-area-inset-*) as 0. Simulate a
+       Dynamic Island phone so the clamp can be screenshot-tested. */
+    root.style.setProperty('--dsh-ios-safe-top', '59px');
+    root.style.setProperty('--dsh-ios-safe-bottom', '34px');
     root.style.removeProperty('position');
     root.style.removeProperty('top');
-    root.style.removeProperty('left');
-    root.style.removeProperty('right');
-    root.style.removeProperty('width');
     root.style.removeProperty('height');
-    root.style.removeProperty('transform');
     if (document.body) {
-      document.body.style.removeProperty('position');
       document.body.style.removeProperty('height');
       document.body.style.removeProperty('max-height');
-      document.body.style.removeProperty('transform');
     }
   }
 
-  const inner = window.innerHeight;
-  const height = fakeHeight || (window.visualViewport ? window.visualViewport.height : inner);
-  const offsetTop = fakeOffset || (window.visualViewport ? window.visualViewport.offsetTop : 0);
-  if (mode === 'before') applyBefore(height, offsetTop);
-  else applyAfter(height, offsetTop, inner);
+  if (mode === 'before') applyBefore();
+  else applyAfter();
 
   function box(el) {
     const r = el.getBoundingClientRect();
@@ -227,15 +290,13 @@
   document.body.offsetHeight;
   const report = {
     mode,
-    offsetTop,
-    height,
-    inner: [window.innerWidth, window.innerHeight],
+    broken,
     htmlPosition: getComputedStyle(document.documentElement).position,
-    leftBtn: box(document.getElementById('left-btn')),
-    rightBtn: box(document.getElementById('right-btn')),
-    leftMenu: box(document.getElementById('left-menu')),
-    rightMenu: box(document.getElementById('right-menu')),
-    modal: box(document.querySelector('.modal-dialog')),
+    overlayTop: getComputedStyle(document.documentElement).getPropertyValue('--dsh-frame-overlay-top').trim(),
+    model: box(document.getElementById('model-menu')),
+    perm: box(document.getElementById('perm-menu')),
+    modelBtn: box(document.getElementById('model-btn')),
+    permBtn: box(document.getElementById('perm-btn')),
   };
   document.getElementById('report').textContent = JSON.stringify(report);
   document.documentElement.setAttribute('data-report', JSON.stringify(report));

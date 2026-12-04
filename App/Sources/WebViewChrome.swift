@@ -151,6 +151,27 @@ enum WebViewChrome {
               }
               html {
                 background-color: var(--dsh-boot-bg, Canvas);
+                /* Official dsh overlay clearance (desktop sets this for the
+                   titlebar). Body-portaled menus inherit from html, not #root. */
+                --dsh-ios-safe-top: env(safe-area-inset-top, 0px);
+                --dsh-ios-safe-right: env(safe-area-inset-right, 0px);
+                --dsh-ios-safe-bottom: env(safe-area-inset-bottom, 0px);
+                --dsh-ios-safe-left: env(safe-area-inset-left, 0px);
+                --dsh-frame-overlay-top: max(12px, var(--dsh-ios-safe-top));
+                --dsh-frame-overlay-bottom: max(12px, var(--dsh-ios-safe-bottom));
+              }
+              /* Fallback only: unlayered dsh rules that use anchor() win when
+                 they are valid. When WebKit drops those declarations, menus
+                 must not collapse to top:auto (0) over the Dynamic Island.
+                 dsh does not use Radix; portaled cards are marked with
+                 data-anchor-side (Menu) or data-model-menu (ModelSelect). */
+              @layer dsh-ios-fallback {
+                [data-anchor-side],
+                [data-menu-popup],
+                [data-model-menu] {
+                  top: max(12px, var(--dsh-frame-overlay-top));
+                  max-height: calc(100dvh - max(12px, var(--dsh-frame-overlay-top)) - max(12px, var(--dsh-frame-overlay-bottom, 12px)));
+                }
               }
               #root {
                 height: 100% !important;
