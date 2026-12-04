@@ -2,14 +2,16 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="stylesheet" href="xterm.css">
 <style>
   html, body {
     margin: 0;
     padding: 0;
-    height: var(--dsh-ios-vh, 100dvh);
-    max-height: var(--dsh-ios-vh, 100dvh);
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    position: static;
     background: #151517;
     overflow: hidden;
     overscroll-behavior: none;
@@ -26,7 +28,7 @@
     padding: 4px;
     padding-left: calc(4px + env(safe-area-inset-left, 0px));
     padding-right: calc(4px + env(safe-area-inset-right, 0px));
-    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px) + var(--dsh-ios-keyboard-inset, 0px));
   }
   .xterm, .xterm textarea {
     -webkit-user-select: text;
@@ -47,12 +49,14 @@
     const vv = window.visualViewport;
     const height = vv ? vv.height : window.innerHeight;
     const offsetTop = vv ? vv.offsetTop : 0;
+    const keyboard = Math.max(0, (window.innerHeight || height) - height - offsetTop);
     document.documentElement.style.setProperty('--dsh-ios-vh', height + 'px');
-    document.documentElement.style.position = 'fixed';
-    document.documentElement.style.left = '0';
-    document.documentElement.style.right = '0';
-    document.documentElement.style.top = offsetTop + 'px';
-    document.documentElement.style.height = height + 'px';
+    document.documentElement.style.setProperty('--dsh-ios-keyboard-inset', keyboard + 'px');
+    document.documentElement.style.removeProperty('position');
+    document.documentElement.style.removeProperty('top');
+    document.documentElement.style.removeProperty('left');
+    document.documentElement.style.removeProperty('right');
+    document.documentElement.style.removeProperty('height');
     if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     if (window.fitAddon) window.fitAddon.fit();
   };

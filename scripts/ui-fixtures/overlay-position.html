@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>overlay position fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.4 -apple-system, system-ui, sans-serif;
+    background: #151517;
+    color: #f5f5f5;
+  }
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  header.bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #1e1e20;
+    border-bottom: 1px solid #333;
+  }
+  main { flex: 1; padding: 24px 16px; }
+  button.trigger {
+    anchor-name: var(--name);
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #2c2c30;
+    color: inherit;
+    font: inherit;
+  }
+  #left-btn { --name: --left-trigger; }
+  #right-btn { --name: --right-trigger; }
+
+  /* Mirrors dsh packages web Menu.module.css .portal */
+  .portal {
+    position: fixed;
+    position-anchor: var(--name);
+    position-area: none;
+    top: max(12px, calc(anchor(bottom) + 4px));
+    bottom: 12px;
+    left: max(12px, anchor(left));
+    right: 12px;
+    justify-self: start;
+    align-self: start;
+    margin: 0;
+    width: max-content;
+    height: fit-content;
+    z-index: 1100;
+    padding: 8px 0;
+    min-width: 160px;
+    background: #2a2a2e;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    color: #fff;
+  }
+  .portal.end {
+    --name: --right-trigger;
+    left: 12px;
+    right: max(12px, anchor(right));
+    justify-self: end;
+  }
+  .portal.start { --name: --left-trigger; }
+  .portal div { padding: 10px 14px; }
+
+  .modal-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+  }
+  .modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(320px, 100%);
+    padding: 20px;
+    border-radius: 12px;
+    background: #2a2a2e;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  #report { display: none; }
+</style>
+</head>
+<body>
+<div id="root">
+  <header class="bar">
+    <button id="left-btn" class="trigger">Workspace</button>
+    <button id="right-btn" class="trigger">Account</button>
+  </header>
+  <main>Chat surface (fixture)</main>
+</div>
+<div id="left-menu" class="portal start" role="menu">
+  <div>New session</div>
+  <div>Settings</div>
+</div>
+<div id="right-menu" class="portal end" role="menu">
+  <div>Sign in</div>
+  <div>Preferences</div>
+</div>
+<div id="modal" class="modal-root" role="dialog">
+  <div class="modal-mask"></div>
+  <div class="modal-dialog">
+    <h2 style="margin:0 0 8px;font-size:16px">Delete workspace</h2>
+    <p style="margin:0">This is a centered dialog.</p>
+  </div>
+</div>
+<pre id="report"></pre>
+<script>
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode') || 'after';
+  const fakeOffset = Number(params.get('offset') || '0') || 0;
+  const fakeHeight = Number(params.get('height') || '0') || 0;
+
+  function applyBefore(height, offsetTop) {
+    const style = document.createElement('style');
+    style.id = 'dsh-ios-chrome';
+    style.textContent = `
+      html, body {
+        margin: 0 !important;
+        width: 100% !important;
+        height: var(--dsh-ios-vh, 100dvh) !important;
+        max-height: var(--dsh-ios-vh, 100dvh) !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+      }
+      #root {
+        height: 100% !important;
+        max-height: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+      }
+    `;
+    document.head.appendChild(style);
+    const root = document.documentElement;
+    root.style.setProperty('--dsh-ios-vh', height + 'px');
+    root.style.position = 'fixed';
+    root.style.left = '0';
+    root.style.right = '0';
+    root.style.top = offsetTop + 'px';
+    root.style.height = height + 'px';
+    root.style.width = '100%';
+    if (document.body) {
+      document.body.style.height = height + 'px';
+      document.body.style.maxHeight = height + 'px';
+    }
+  }
+
+  function applyAfter(height, offsetTop, innerHeight) {
+    const style = document.createElement('style');
+    style.id = 'dsh-ios-chrome';
+    style.textContent = `
+      html, body {
+        margin: 0 !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        height: 100% !important;
+        min-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        position: static !important;
+        transform: none !important;
+        filter: none !important;
+        contain: none !important;
+      }
+      #root {
+        height: 100% !important;
+        max-height: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dsh-ios-keyboard-inset, 0px));
+        padding-left: env(safe-area-inset-left, 0px);
+      }
+    `;
+    document.head.appendChild(style);
+    const keyboard = Math.max(0, innerHeight - height - offsetTop);
+    const root = document.documentElement;
+    root.style.setProperty('--dsh-ios-vh', height + 'px');
+    root.style.setProperty('--dsh-ios-keyboard-inset', keyboard + 'px');
+    root.style.removeProperty('position');
+    root.style.removeProperty('top');
+    root.style.removeProperty('left');
+    root.style.removeProperty('right');
+    root.style.removeProperty('width');
+    root.style.removeProperty('height');
+    root.style.removeProperty('transform');
+    if (document.body) {
+      document.body.style.removeProperty('position');
+      document.body.style.removeProperty('height');
+      document.body.style.removeProperty('max-height');
+      document.body.style.removeProperty('transform');
+    }
+  }
+
+  const inner = window.innerHeight;
+  const height = fakeHeight || (window.visualViewport ? window.visualViewport.height : inner);
+  const offsetTop = fakeOffset || (window.visualViewport ? window.visualViewport.offsetTop : 0);
+  if (mode === 'before') applyBefore(height, offsetTop);
+  else applyAfter(height, offsetTop, inner);
+
+  function box(el) {
+    const r = el.getBoundingClientRect();
+    return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) };
+  }
+  document.body.offsetHeight;
+  const report = {
+    mode,
+    offsetTop,
+    height,
+    inner: [window.innerWidth, window.innerHeight],
+    htmlPosition: getComputedStyle(document.documentElement).position,
+    leftBtn: box(document.getElementById('left-btn')),
+    rightBtn: box(document.getElementById('right-btn')),
+    leftMenu: box(document.getElementById('left-menu')),
+    rightMenu: box(document.getElementById('right-menu')),
+    modal: box(document.querySelector('.modal-dialog')),
+  };
+  document.getElementById('report').textContent = JSON.stringify(report);
+  document.documentElement.setAttribute('data-report', JSON.stringify(report));
+</script>
+</body>
+</html>

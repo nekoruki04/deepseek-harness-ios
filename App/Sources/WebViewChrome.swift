@@ -110,7 +110,7 @@ enum WebViewChrome {
           };
 
           function ensureViewport() {
-            var content = 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover';
+            var content = 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content';
             var metas = document.querySelectorAll('meta[name="viewport"]');
             if (metas.length === 0) {
               var meta = document.createElement('meta');
@@ -133,8 +133,9 @@ enum WebViewChrome {
               html, body {
                 margin: 0 !important;
                 width: 100% !important;
-                height: var(--dsh-ios-vh, 100dvh) !important;
-                max-height: var(--dsh-ios-vh, 100dvh) !important;
+                min-width: 100% !important;
+                height: 100% !important;
+                min-height: 100dvh !important;
                 overflow: hidden !important;
                 overscroll-behavior: none !important;
                 -webkit-text-size-adjust: 100%;
@@ -143,6 +144,10 @@ enum WebViewChrome {
                 -webkit-user-select: none;
                 user-select: none;
                 touch-action: manipulation;
+                position: static !important;
+                transform: none !important;
+                filter: none !important;
+                contain: none !important;
               }
               html {
                 background-color: var(--dsh-boot-bg, Canvas);
@@ -155,7 +160,7 @@ enum WebViewChrome {
                 overscroll-behavior: none !important;
                 padding-top: env(safe-area-inset-top, 0px);
                 padding-right: env(safe-area-inset-right, 0px);
-                padding-bottom: env(safe-area-inset-bottom, 0px);
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dsh-ios-keyboard-inset, 0px));
                 padding-left: env(safe-area-inset-left, 0px);
                 -webkit-user-select: none;
                 user-select: none;
@@ -176,19 +181,25 @@ enum WebViewChrome {
             var vv = window.visualViewport;
             var height = vv ? vv.height : window.innerHeight;
             var offsetTop = vv ? vv.offsetTop : 0;
+            var keyboard = Math.max(0, (window.innerHeight || height) - height - offsetTop);
             var root = document.documentElement;
+            // Only publish metrics. Never position/transform/resize html or body:
+            // dsh menus and dialogs use position:fixed and CSS anchor() against
+            // the layout viewport, which breaks if the document element is fixed.
             root.style.setProperty('--dsh-ios-vh', height + 'px');
-            if (root.style.position !== 'fixed') {
-              root.style.position = 'fixed';
-              root.style.left = '0';
-              root.style.right = '0';
-            }
-            root.style.top = offsetTop + 'px';
-            root.style.height = height + 'px';
-            root.style.width = '100%';
+            root.style.setProperty('--dsh-ios-keyboard-inset', keyboard + 'px');
+            root.style.removeProperty('position');
+            root.style.removeProperty('top');
+            root.style.removeProperty('left');
+            root.style.removeProperty('right');
+            root.style.removeProperty('width');
+            root.style.removeProperty('height');
+            root.style.removeProperty('transform');
             if (document.body) {
-              document.body.style.height = height + 'px';
-              document.body.style.maxHeight = height + 'px';
+              document.body.style.removeProperty('position');
+              document.body.style.removeProperty('height');
+              document.body.style.removeProperty('max-height');
+              document.body.style.removeProperty('transform');
             }
             if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
           }
