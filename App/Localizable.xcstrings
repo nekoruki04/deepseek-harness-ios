@@ -700,6 +700,39 @@
         }
       },
       "comment": ""
+    },
+    "Background": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nền"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Run in background": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy nền"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Keeps the Linux VM running when you leave the app. This can use more battery. iOS may still suspend the app under memory pressure; the VM will resume when you return.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ máy ảo Linux chạy khi bạn rời ứng dụng. Có thể tốn thêm pin. iOS vẫn có thể tạm dừng ứng dụng khi thiếu tài nguyên; khi bạn quay lại, máy ảo sẽ được tiếp tục."
+          }
+        }
+      },
+      "comment": ""
     }
   },
   "version": "1.0"

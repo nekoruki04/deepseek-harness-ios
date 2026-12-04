@@ -23,6 +23,15 @@ targets:
       - path: App/Resources/locale
         type: folder
         buildPhase: resources
+      - path: App/Resources/audio
+        type: folder
+        buildPhase: resources
+      - path: App/en.lproj
+        type: folder
+        buildPhase: resources
+      - path: App/vi.lproj
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: DSH

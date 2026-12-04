@@ -48,6 +48,15 @@
 	<string>DeepSeek Harness uses the camera when you attach a photo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>DeepSeek Harness reads photos you choose to attach.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>DeepSeek Harness can use coarse location to keep the Linux environment running in the background. GPS is not used.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>DeepSeek Harness can use coarse location to keep the Linux environment running in the background. GPS is not used.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>location</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

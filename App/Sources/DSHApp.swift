@@ -17,6 +17,7 @@ struct DSHApp: App {
             RootView()
                 .environmentObject(model)
                 .environmentObject(language)
+                .environmentObject(BackgroundKeepAlive.shared)
                 .environment(\.locale, language.language.resolved)
                 .task { await model.start() }
         }

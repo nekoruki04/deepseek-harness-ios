@@ -323,6 +323,7 @@ struct LogScreen: View {
 struct SettingsScreen: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var language: LanguageSettings
+    @EnvironmentObject private var keepAlive: BackgroundKeepAlive
     @Environment(\.dismiss) private var dismiss
     @AppStorage("rootfsURL") private var rootfsURL = ""
     @State private var confirmReset = false
@@ -337,6 +338,12 @@ struct SettingsScreen: View {
                         }
                     }
                     Text("The web UI follows this language. A Vietnamese pack is bundled; strings not yet translated stay in English.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Section("Background") {
+                    Toggle("Run in background", isOn: $keepAlive.isEnabled)
+                    Text("Keeps the Linux VM running when you leave the app. This can use more battery. iOS may still suspend the app under memory pressure; the VM will resume when you return.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

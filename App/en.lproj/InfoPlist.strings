@@ -1,0 +1,2 @@
+NSLocationWhenInUseUsageDescription = "DeepSeek Harness can use coarse location to keep the Linux environment running in the background. GPS is not used.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "DeepSeek Harness can use coarse location to keep the Linux environment running in the background. GPS is not used.";

@@ -61,15 +61,7 @@ final class AppModel: ObservableObject {
     }
 
     func scenePhaseChanged(_ scenePhase: ScenePhase) {
-        guard let runtime else { return }
-        switch scenePhase {
-        case .background:
-            runtime.suspend()
-        case .active:
-            runtime.resume()
-        default:
-            break
-        }
+        BackgroundKeepAlive.shared.scenePhaseChanged(scenePhase, runtime: runtime)
     }
 
     // MARK: Root image
@@ -165,6 +157,7 @@ final class AppModel: ObservableObject {
             )
         }
         runtime = booted
+        BackgroundKeepAlive.shared.attach(runtime: booted)
         try await booted.waitReady(timeout: 15 * 60)
         appendLog("[dsh-ios] Linux is ready.\n")
     }
@@ -172,6 +165,7 @@ final class AppModel: ObservableObject {
     private func runtimeHalted(_ reason: LinuxRuntime.HaltReason) {
         appendLog("\n[dsh-ios] Linux halted: \(reason)\n")
         runtime = nil
+        BackgroundKeepAlive.shared.attach(runtime: nil)
         serverProcess = nil
         serverTerminal = nil
         if case .ready = phase {
@@ -185,6 +179,7 @@ final class AppModel: ObservableObject {
         serverProcess = nil
         if let runtime {
             self.runtime = nil
+            BackgroundKeepAlive.shared.attach(runtime: nil)
             Task.detached {
                 runtime.shutdown()
             }

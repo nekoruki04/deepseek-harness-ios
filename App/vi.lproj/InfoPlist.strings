@@ -1,0 +1,2 @@
+NSLocationWhenInUseUsageDescription = "DeepSeek Harness có thể dùng vị trí độ chính xác thấp để giữ môi trường Linux chạy nền. Không dùng GPS.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "DeepSeek Harness có thể dùng vị trí độ chính xác thấp để giữ môi trường Linux chạy nền. Không dùng GPS.";
