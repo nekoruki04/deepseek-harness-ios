@@ -19,6 +19,8 @@ enum Config {
         return defaultRootfsURL
     }
 
+    /// dsh npm version installed in native (jailbreak) mode; keep in sync with rootfs/build.sh.
+    static let dshVersion = "0.2.2-rc.5"
     static let webPort: UInt16 = 3080
     static let hostname = "dsh"
     static let serverCommand = "/usr/local/bin/dsh-ios-start"

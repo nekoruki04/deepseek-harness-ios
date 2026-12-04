@@ -39,7 +39,7 @@ struct RootView: View {
             Button("Open in Files") { WorkspaceFiles.openInFiles() }
             Button("Import files…") { importFiles() }
             Button("Restart dsh") { model.restartServer() }
-                .disabled(model.runtime == nil)
+                .disabled(!model.canControlServer)
             Button("Settings") { model.showSettings = true }
             Button("Cancel", role: .cancel) {}
         }
@@ -273,6 +273,8 @@ struct SetupView: View {
             ProgressView("Starting Linux…")
         case .preparingFiles:
             ProgressView("Preparing files…")
+        case .preparingNative:
+            ProgressView("Preparing native runtime…")
         case .startingServer:
             ProgressView("Starting DeepSeek Harness…")
         case .ready:
@@ -341,6 +343,10 @@ struct SettingsScreen: View {
     @AppStorage("rootfsURL") private var rootfsURL = ""
     @State private var confirmReset = false
     @State private var importMessage: String?
+    @ObservedObject private var runtimeSettings = RuntimeSettings.shared
+    @State private var confirmNative = false
+    @State private var nodeStatus = ""
+    private let jailbreak = JailbreakEnvironment.current
 
     private var filesStatusText: String {
         switch model.workspaceStatus {
@@ -350,6 +356,30 @@ struct SettingsScreen: View {
             L10n.text("The workspace folder is being prepared.")
         case let .unavailable(reason):
             L10n.format("The workspace could not be shared with Files (%@). It stays inside the Linux image.", reason)
+        }
+    }
+
+    private var modeBinding: Binding<RuntimeMode> {
+        Binding(
+            get: { runtimeSettings.mode },
+            set: { newValue in
+                if newValue == .native {
+                    confirmNative = true
+                } else if runtimeSettings.mode != .vm {
+                    runtimeSettings.mode = .vm
+                    dismiss()
+                    model.restartRuntime()
+                }
+            }
+        )
+    }
+
+    private func probeNode() async {
+        switch await NativeRuntime.probeNode(override: runtimeSettings.nodePath) {
+        case let .success(node):
+            nodeStatus = L10n.format("Node.js %@ at %@", node.version, node.path)
+        case let .failure(failure):
+            nodeStatus = failure.localizedDescription
         }
     }
 
@@ -384,6 +414,42 @@ struct SettingsScreen: View {
                     Text("Keeps the Linux VM running when you leave the app. This can use more battery. iOS may still suspend the app under memory pressure; the VM will resume when you return.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+                if jailbreak.supportsNative {
+                    Section("Runtime mode") {
+                        Picker("Runtime", selection: modeBinding) {
+                            ForEach(RuntimeMode.allCases) { option in
+                                Text(LocalizedStringKey(option.titleKey)).tag(option)
+                            }
+                        }
+                        LabeledContent("Jailbreak", value: jailbreak.title)
+                        LabeledContent("Active", value: LocalizedStringKey(model.activeMode.titleKey))
+                        if let reason = model.nativeFallbackReason {
+                            Text(L10n.format("Native mode was unavailable (%@). The Linux VM is used instead.", reason))
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                        }
+                        if runtimeSettings.mode == .native {
+                            Text("Native mode runs dsh directly on this device with the jailbreak's Node.js. There is no Landlock sandbox: commands run on the real device as the app user and can read or change its files. The Linux VM keeps the full sandbox. The terminal button needs the VM.")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                            TextField("Node path (optional)", text: $runtimeSettings.nodePath)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .font(.footnote.monospaced())
+                            if !nodeStatus.isEmpty {
+                                Text(nodeStatus).font(.footnote).foregroundStyle(.secondary)
+                            }
+                            Button("Apply and restart") {
+                                dismiss()
+                                model.restartRuntime()
+                            }
+                        } else {
+                            Text("The default. dsh runs inside a Linux VM with its sandbox.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 Section("Files") {
                     Button {
@@ -438,6 +504,19 @@ struct SettingsScreen: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Close") { dismiss() }
                 }
+            }
+            .task(id: runtimeSettings.mode == .native) {
+                if runtimeSettings.mode == .native { await probeNode() }
+            }
+            .confirmationDialog("Switch to native mode?", isPresented: $confirmNative, titleVisibility: .visible) {
+                Button("Use native mode", role: .destructive) {
+                    runtimeSettings.mode = .native
+                    dismiss()
+                    model.restartRuntime()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("There is no Landlock sandbox in native mode: commands run directly on this device. Your workspace stays the same. If Node.js is missing, the Linux VM is used instead.")
             }
             .confirmationDialog("Delete the Linux image and all files inside it?", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Delete and reinstall", role: .destructive) {

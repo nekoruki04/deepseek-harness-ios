@@ -2,6 +2,8 @@
 # Build jailbreak .deb packages from the TrollStore-signed app (groundwork, untested on device).
 #   rootless (Dopamine 2/3, palera1n rootless): arch iphoneos-arm64,  files under /var/jb/Applications
 #   roothide (roothide Bootstrap / Dopamine-roothide): arch iphoneos-arm64e, jbroot-relative /Applications
+# nodejs is only Recommends: the optional Native mode needs Node >= 24.22.3, which Procursus does not ship
+# (rootless Procursus has no nodejs package at all), so a hard Depends would make the .deb uninstallable.
 # Layout follows Swipterm's internal/cmd/ci/package.go (GPLv3).
 # Usage: packaging/make-deb.sh <DSH-jailbreak-app.tar.gz> <version> <outdir>   (needs dpkg-deb)
 set -euo pipefail
@@ -27,9 +29,11 @@ Maintainer: nekoruki04
 Author: nekoruki04
 Section: Development
 Depends: firmware (>= 15.0)
+Recommends: nodejs
+Suggests: npm
 Installed-Size: $size
 Homepage: https://github.com/nekoruki04/deepseek-harness-ios
-Description: Unofficial iOS port of DeepSeek Harness running in an on-device Linux VM (SwiptermKit).
+Description: Unofficial iOS port of DeepSeek Harness. Runs in an on-device Linux VM (SwiptermKit); jailbroken devices can also run it natively with Node.js.
 CONTROL
   local app="$prefix/Applications/DSH.app" uicache="$prefix/usr/bin/uicache"
   cat > "$stage/DEBIAN/postinst" <<POSTINST

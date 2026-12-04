@@ -13,6 +13,7 @@ final class AppModel: ObservableObject {
         case extracting(Double)
         case booting
         case preparingFiles
+        case preparingNative
         case startingServer
         case ready(URL)
         case failed(String)
@@ -24,6 +25,11 @@ final class AppModel: ObservableObject {
     @Published var showLog = false
     @Published var showSettings = false
     @Published private(set) var workspaceStatus: WorkspaceFiles.Status = .pending
+    /// Runtime currently in use (may differ from the setting when native mode fell back to the VM).
+    @Published private(set) var activeMode: RuntimeMode = .vm
+    /// Why native mode was skipped on the last start, if it was.
+    @Published private(set) var nativeFallbackReason: String?
+    private var nativeProcess: PosixProcess?
 
     @Published private(set) var runtime: LinuxRuntime?
     private var serverProcess: LinuxProcess?
@@ -51,6 +57,20 @@ final class AppModel: ObservableObject {
         running = true
         defer { running = false }
         do {
+            if RuntimeSettings.shared.effectiveMode == .native {
+                do {
+                    try await startNative()
+                    return
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    nativeFallbackReason = error.localizedDescription
+                    appendLog("\n[dsh-ios] Native mode unavailable: \(error.localizedDescription)\n[dsh-ios] Falling back to the Linux VM.\n")
+                }
+            } else {
+                nativeFallbackReason = nil
+            }
+            activeMode = .vm
             try await ensureImage()
             try await bootIfNeeded()
             try await startServer()
@@ -187,6 +207,7 @@ final class AppModel: ObservableObject {
     }
 
     func shutdown() {
+        stopNative()
         serverTerminal?.close()
         serverTerminal = nil
         serverProcess = nil
@@ -273,7 +294,80 @@ final class AppModel: ObservableObject {
         phase = .failed(AppError.serverExited("\(termination)").localizedDescription)
     }
 
+    // MARK: Native (jailbreak) mode
+
+    var canControlServer: Bool { runtime != nil || nativeProcess != nil }
+
+    private func stopNative() {
+        serverGeneration += 1
+        nativeProcess?.terminate()
+        nativeProcess = nil
+    }
+
+    private func startNative() async throws {
+        phase = .preparingNative
+        nativeFallbackReason = nil
+        appendLog("[dsh-ios] Native mode: \(JailbreakEnvironment.current.detail)\n")
+        let node: NativeRuntime.Node
+        switch await NativeRuntime.probeNode(override: RuntimeSettings.shared.nodePath) {
+        case let .success(found): node = found
+        case let .failure(failure): throw failure
+        }
+        appendLog("[dsh-ios] Native: node \(node.version) at \(node.path)\n")
+        let sink: @Sendable (String) -> Void = { [weak self] text in
+            Task { @MainActor in self?.appendLog(text) }
+        }
+        try await NativeRuntime.installIfNeeded(node: node, version: Config.dshVersion, log: sink)
+        serverGeneration += 1
+        let generation = serverGeneration
+        appendLog("[dsh-ios] Native: starting dsh web…\n")
+        phase = .startingServer
+        let process = try NativeRuntime.startServer(node: node, port: Config.webPort)
+        nativeProcess = process
+        activeMode = .native
+        Task.detached { [weak self] in
+            var buffer = ""
+            var announced = false
+            for await chunk in process.output {
+                let text = String(decoding: chunk, as: UTF8.self)
+                await self?.appendLog(text)
+                guard !announced else { continue }
+                buffer += text
+                if let url = ServerOutput.launchURL(in: buffer) {
+                    announced = true
+                    await self?.serverReady(url, generation: generation)
+                } else if buffer.count > 64_000 {
+                    buffer = String(buffer.suffix(4_000))
+                }
+            }
+        }
+        Task.detached { [weak self] in
+            let status = await process.waitStatus()
+            await self?.nativeExited(PosixProcess.describe(status), generation: generation)
+        }
+    }
+
+    private func nativeExited(_ description: String, generation: Int) {
+        guard generation == serverGeneration else { return }
+        appendLog("\n[dsh-ios] dsh exited: \(description)\n")
+        nativeProcess = nil
+        phase = .failed(AppError.serverExited(description).localizedDescription)
+    }
+
+    /// Applies a changed runtime mode / node path: stops whatever is running and starts again.
+    func restartRuntime() {
+        stopNative()
+        shutdown()
+        started = true
+        phase = .idle
+        retry()
+    }
+
     func restartServer() {
+        if activeMode == .native, nativeProcess != nil || runtime == nil {
+            restartRuntime()
+            return
+        }
         serverGeneration += 1
         if let process = serverProcess {
             try? process.send(.kill)

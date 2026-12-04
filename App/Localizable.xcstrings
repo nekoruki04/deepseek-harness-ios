@@ -832,6 +832,237 @@
         }
       },
       "comment": ""
+    },
+    "Runtime mode": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ chạy"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Linux VM (sandboxed)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo Linux (VM, có sandbox)"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Native (direct)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy thẳng (Native)"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Jailbreak": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jailbreak"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Not jailbroken": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa jailbreak"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Active": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang dùng"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Native mode was unavailable (%@). The Linux VM is used instead.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không dùng được chế độ chạy thẳng (%@). Đang dùng máy ảo Linux."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Native mode runs dsh directly on this device with the jailbreak's Node.js. There is no Landlock sandbox: commands run on the real device as the app user and can read or change its files. The Linux VM keeps the full sandbox. The terminal button needs the VM.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ chạy thẳng chạy dsh trực tiếp trên thiết bị bằng Node.js của jailbreak. KHÔNG có sandbox Landlock: lệnh chạy trên thiết bị thật với quyền của ứng dụng và có thể đọc hoặc sửa tệp của máy. Máy ảo Linux giữ đầy đủ sandbox. Nút Terminal cần máy ảo."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The default. dsh runs inside a Linux VM with its sandbox.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mặc định. dsh chạy trong máy ảo Linux với sandbox."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Node path (optional)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đường dẫn Node (tuỳ chọn)"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Apply and restart": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp dụng và khởi động lại"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Switch to native mode?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển sang chế độ chạy thẳng?"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Use native mode": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng chế độ chạy thẳng"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "There is no Landlock sandbox in native mode: commands run directly on this device. Your workspace stays the same. If Node.js is missing, the Linux VM is used instead.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ chạy thẳng không có sandbox Landlock: lệnh chạy trực tiếp trên thiết bị. Thư mục làm việc giữ nguyên. Nếu thiếu Node.js, ứng dụng sẽ dùng máy ảo Linux."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Node.js %@ at %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node.js %@ tại %@"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Preparing native runtime…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị chế độ chạy thẳng…"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Node.js was not found. Install a Node.js %@+ build for your jailbreak (the Procursus nodejs package is too old or missing) or set its path in Settings.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy Node.js. Hãy cài bản Node.js %@+ cho jailbreak của bạn (gói nodejs của Procursus quá cũ hoặc không có) hoặc nhập đường dẫn trong Cài đặt."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Node.js %@ is too old: dsh needs 24.22.3 or newer (24.x), or 26.13.1+.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node.js %@ quá cũ: dsh cần 24.22.3 trở lên (24.x) hoặc 26.13.1+."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "npm was not found next to Node.js, so dsh cannot be installed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy npm cạnh Node.js nên không thể cài dsh."
+          }
+        }
+      },
+      "comment": ""
+    },
+    "Installing dsh with npm failed (exit %@). %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài dsh bằng npm thất bại (mã %@). %@"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The installed dsh package has no launcher script.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói dsh đã cài không có tệp khởi chạy."
+          }
+        }
+      },
+      "comment": ""
     }
   },
   "version": "1.0"
