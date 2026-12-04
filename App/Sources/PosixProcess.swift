@@ -32,8 +32,19 @@ final class PosixProcess: @unchecked Sendable {
         posix_spawn_file_actions_adddup2(&actions, writeFD, 2)
         posix_spawn_file_actions_addclose(&actions, readFD)
         posix_spawn_file_actions_addclose(&actions, writeFD)
+        // The SDK marks `posix_spawn_file_actions_addchdir_np` unavailable on iOS, but libSystem exports it.
+        var previousDirectory: String?
         if let directory {
-            posix_spawn_file_actions_addchdir_np(&actions, directory)
+            typealias AddChdir = @convention(c) (UnsafeMutablePointer<posix_spawn_file_actions_t?>, UnsafePointer<CChar>) -> Int32
+            if let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "posix_spawn_file_actions_addchdir_np") {
+                _ = unsafeBitCast(symbol, to: AddChdir.self)(&actions, directory)
+            } else {
+                previousDirectory = FileManager.default.currentDirectoryPath
+                FileManager.default.changeCurrentDirectoryPath(directory)
+            }
+        }
+        defer {
+            if let previousDirectory { FileManager.default.changeCurrentDirectoryPath(previousDirectory) }
         }
 
         let argv = ([executable] + arguments).map { strdup($0) } + [nil]
