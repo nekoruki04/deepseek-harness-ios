@@ -20,6 +20,9 @@ targets:
       - path: App/Resources/terminal
         type: folder
         buildPhase: resources
+      - path: App/Resources/locale
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: DSH

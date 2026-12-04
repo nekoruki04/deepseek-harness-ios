@@ -336,7 +336,7 @@ struct SettingsScreen: View {
                             Text(LocalizedStringKey(option.titleKey)).tag(option)
                         }
                     }
-                    Text("The web UI follows this language when DeepSeek Harness has a matching translation. Vietnamese uses English for any string not yet translated.")
+                    Text("The web UI follows this language. A Vietnamese pack is bundled; strings not yet translated stay in English.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

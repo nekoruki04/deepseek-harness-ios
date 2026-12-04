@@ -250,17 +250,6 @@
       },
       "comment": ""
     },
-    "The web UI follows this language when DeepSeek Harness has a matching translation. Vietnamese uses English for any string not yet translated.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giao diện web dùng ngôn ngữ này khi DeepSeek Harness có bản dịch tương ứng. Tiếng Việt sẽ hiện tiếng Anh với những chuỗi chưa được dịch."
-          }
-        }
-      },
-      "comment": ""
-    },
     "Menu": {
       "localizations": {
         "vi": {
@@ -696,6 +685,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "DeepSeek Harness"
+          }
+        }
+      },
+      "comment": ""
+    },
+    "The web UI follows this language. A Vietnamese pack is bundled; strings not yet translated stay in English.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao diện web dùng ngôn ngữ này. Bản tiếng Việt đã được đóng gói; chuỗi chưa dịch vẫn hiện tiếng Anh."
           }
         }
       },

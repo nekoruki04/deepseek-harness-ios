@@ -29,7 +29,7 @@ The web UI is pinned edge-to-edge (`viewport-fit=cover`, safe-area padding insid
 
 The native shell (menus, settings, setup, errors, first-launch hint) is English and Vietnamese: it follows the device language, or the override in Settings. Default Vietnamese when the phone is set to Vietnamese.
 
-The official dsh web UI ships `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru`, and `pt`. This app injects the official `__DSH_LOCALE__` bridge so the web UI follows the same language choice when a matching pack is registered. Vietnamese is not a built-in dsh language yet, so untranslated web strings stay in English.
+The official dsh web UI ships `en`, `zh`, `ja`, `es`, `fr`, `de`, `ru`, and `pt`. This app injects the official `__DSH_LOCALE__` bridge and registers a bundled Vietnamese language pack (`Tiếng Việt`) with dsh's locale registry, so `Tiếng Việt` is selectable in dsh Settings → General and is the default when the app or device language is Vietnamese. The pack currently covers a substantial part of the web UI (common chrome, Sign in / Account, Terminal, and the main chat composer); remaining strings fall back to English. The DeepSeek authorize website itself is not part of dsh and stays in its own language.
 
 Sign in opens a child browser sheet (`window.open` / `about:blank` then the DeepSeek authorize URL) instead of replacing the main UI.
 

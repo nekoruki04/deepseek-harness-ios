@@ -1,0 +1,22 @@
+{
+  ", then open it in your browser to finish signing in.": ", rồi mở trong trình duyệt để hoàn tất đăng nhập.",
+  "-{count}": "-{count}",
+  "/{command} matches": "/{command} khớp",
+  "/{command} options": "tùy chọn /{command}",
+  "1 tool call": "1 lần gọi tool",
+  "<1s": "<1s",
+  "A Feishu app is linked. Sign in to Feishu to use it in conversations.": "Đã liên kết một ứng dụng Feishu. Đăng nhập Feishu để dùng trong hội thoại.",
+  "A Feishu page opens where you create or choose an app. The Feishu CLI on this computer, including lark-cli in its terminal, is then configured with that app only, and you sign in to Feishu again.": "Một trang Feishu sẽ mở để bạn tạo hoặc chọn ứng dụng. Feishu CLI trên máy này, kể cả lark-cli trong terminal, sẽ được cấu hình chỉ với ứng dụng đó, rồi bạn đăng nhập Feishu lại.",
+  "A branch cannot be named “@”": "Không thể đặt tên nhánh là “@”",
+  "A branch in a worktree includes uncommitted changes; other branches compare committed content only": "Nhánh trong một worktree gồm cả thay đổi chưa commit; các nhánh khác chỉ so sánh nội dung đã commit",
+  "A branch named {name} already exists": "Đã có nhánh tên {name}",
+  "A capacity must be a number, optionally suffixed K or M.": "Dung lượng phải là một số, có thể thêm hậu tố K hoặc M.",
+  "A custom provider needs a base URL.": "Nhà cung cấp tùy chỉnh cần một base URL.",
+  "A custom provider needs at least one model.": "Nhà cung cấp tùy chỉnh cần ít nhất một model.",
+  "A dependency's install scripts need your permission before the install can continue": "Script cài đặt của một dependency cần quyền của bạn trước khi cài đặt có thể tiếp tục",
+  "A file's path now holds a directory, so it cannot be staged or restored by itself. Use the files inside the directory instead": "Đường dẫn tệp hiện đang là một thư mục, nên không thể stage hoặc khôi phục riêng tệp đó. Hãy dùng các tệp bên trong thư mục",
+  "A key is configured.": "Đã cấu hình một key.",
+  "A message can include up to {count} images": "Một tin nhắn có thể gồm tối đa {count} ảnh",
+  "A newer run card is available below": "Có thẻ lần chạy mới hơn ở bên dưới",
+  "A provider already uses this ID.": "Đã có nhà cung cấp dùng ID này."
+}

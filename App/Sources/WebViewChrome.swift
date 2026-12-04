@@ -67,7 +67,27 @@ enum WebViewChrome {
     }
 
     static func userScript(localeJSON: String) -> WKUserScript {
-        WKUserScript(source: source(localeJSON: localeJSON), injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        WKUserScript(
+            source: source(localeJSON: localeJSON) + "\n" + viPackScript(),
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: false
+        )
+    }
+
+    /// Vietnamese dictionaries plus the `__ModuleLoader__` hook that registers
+    /// them through `ctx.locale.addLanguage` / `register` when the official
+    /// locale plugin applies — no rootfs rebuild required.
+    private static func viPackScript() -> String {
+        let pack = bundleResourceString("vi", ext: "json") ?? "null"
+        let hook = bundleResourceString("install-vi", ext: "js") ?? ""
+        return "window.__DSH_IOS_VI_PACK__ = \(pack);\n\(hook)"
+    }
+
+    private static func bundleResourceString(_ name: String, ext: String) -> String? {
+        let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "locale")
+            ?? Bundle.main.url(forResource: name, withExtension: ext)
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     /// JavaScript and CSS injected before any page script. `localeJSON` is a JSON object
